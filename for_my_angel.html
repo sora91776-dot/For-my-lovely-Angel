@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100b20">
+<title>For My Angel</title>
+<style>
+:root {
+  --night: #100b20;
+  --plum: #21102e;
+  --rose: #ff8eae;
+  --soft: #ffd4e1;
+  --lavender: #cbb7ef;
+  --gold: #f6d58e;
+  --text: #f7eaf1;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background: radial-gradient(ellipse at 50% 12%, #3a2048 0%, #191127 44%, var(--night) 100%);
+  font-family: Georgia, "Times New Roman", serif;
+  overflow-x: hidden;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .32;
+  background-image:
+    radial-gradient(#fff 0.8px, transparent 0.9px),
+    radial-gradient(#ffd4e1 0.6px, transparent 0.7px);
+  background-size: 53px 53px, 89px 89px;
+  background-position: 0 0, 24px 31px;
+}
+
+/* Floating ambient canvas for petals, hearts, and starlight */
+#ambientCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Subtle floating controls bar once opened */
+.floating-controls {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100vw - 32px);
+}
+.mini-btn {
+  border: 1px solid #ffb3ca77;
+  border-radius: 999px;
+  padding: 9px 15px;
+  color: #fff0f5;
+  background: rgba(36, 18, 49, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font: 12px Arial, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  transition: transform .2s, box-shadow .2s, border-color .2s, background .2s;
+}
+.mini-btn:hover {
+  transform: translateY(-2px);
+  border-color: #ffb3ca;
+  box-shadow: 0 0 18px #ff8eae44;
+}
+.mini-btn.active {
+  background: linear-gradient(120deg, #7d365e, #53366e);
+  border-color: #ffd4e1;
+}
+
+/* Toast notification for interactive feedback */
+.toast {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  z-index: 30;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(45, 22, 60, 0.92);
+  border: 1px solid #ffb3ca88;
+  color: #ffe3ec;
+  font: 13px Arial, sans-serif;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s ease, transform .35s ease;
+  text-align: center;
+  max-width: 90vw;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+main { width: min(920px, 92%); margin: auto; position: relative; z-index: 3; }
+section { padding: 82px 0; text-align: center; }
+.eyebrow { color: var(--lavender); letter-spacing: .22em; text-transform: uppercase; font: 11px Arial, sans-serif; }
+h1 { color: var(--soft); font-size: clamp(2.8rem, 9vw, 5.8rem); font-weight: 400; margin: 18px 0 10px; text-shadow: 0 0 28px #ff8eae66; }
+h2 { color: var(--soft); font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 400; margin-top: 10px; }
+p { line-height: 1.85; }
+.subtitle { color: #d8c7df; font-style: italic; }
+
+.primary-btn {
+  border: 1px solid #ffb3ca88;
+  border-radius: 999px;
+  padding: 13px 26px;
+  color: #fff0f5;
+  background: linear-gradient(120deg, #7d365e, #53366e);
+  font: 14px Arial, sans-serif;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s, opacity .2s;
+}
+.primary-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 22px #ff8eae55;
+}
+.primary-btn:focus-visible, .mini-btn:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+
+.hero { min-height: 92vh; display: grid; place-content: center; }
+
+/* Heart Section */
+.heart-wrap {
+  margin: 24px auto 14px;
+  width: min(440px, 94vw);
+  position: relative;
+}
+#heart {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 16px #ff537c55);
+}
+.heart-outline-guide {
+  fill: none;
+  stroke: rgba(255, 142, 174, 0.14);
+  stroke-width: 1.2;
+}
+.heart-word-outline {
+  fill: #ff9ec0;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 9.2px;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px #ff6e9c88);
+  animation: wordTraceIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.heart-word-fill {
+  fill: #ffc2d6;
+  font-family: Arial, sans-serif;
+  font-size: 7.4px;
+  opacity: 0;
+  animation: wordFillIn 0.6s ease-out forwards;
+}
+.heart-center-group {
+  opacity: 0;
+  transform-origin: 200px 186px;
+  animation: centerPulseIn 1s ease-out forwards;
+}
+.heart-center {
+  fill: #fff0f5;
+  font-size: 21px;
+  font-family: Georgia, serif;
+  text-anchor: middle;
+  filter: drop-shadow(0 0 12px #ff78a5);
+}
+.heart-center-sub {
+  fill: #cbb7ef;
+  font-size: 9px;
+  font-family: Arial, sans-serif;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  text-anchor: middle;
+}
+@keyframes wordTraceIn {
+  0% { opacity: 0; transform: scale(0.35); }
+  70% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 0.96; transform: scale(1); }
+}
+@keyframes wordFillIn {
+  0% { opacity: 0; transform: translateY(4px) scale(0.6); }
+  100% { opacity: 0.78; transform: translateY(0) scale(1); }
+}
+@keyframes centerPulseIn {
+  0% { opacity: 0; transform: scale(0.7); }
+  70% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.heart-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.note { color: #d9c6df; max-width: 600px; margin: 12px auto 24px; }
+
+/* Lush Multi-Colored Botanical Bouquet */
+.bouquet-stage {
+  margin: 22px auto 12px;
+  width: min(680px, 98vw);
+  position: relative;
+}
+#bouquetSvg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 12px 28px rgba(10, 5, 20, 0.55));
+}
+.bloom-item {
+  opacity: 0;
+}
+.bouquet-active .bloom-item {
+  animation: botanicalBloom 1.15s ease-out forwards;
+}
+@keyframes botanicalBloom {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.flower-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  max-width: 620px;
+  margin: 10px auto 6px;
+  font: 12px Arial, sans-serif;
+  color: #dfd0e8;
+}
+.legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 212, 225, 0.16);
+  cursor: pointer;
+  transition: transform .2s, background .2s, border-color .2s;
+}
+.legend-pill:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 142, 174, 0.14);
+  border-color: rgba(255, 212, 225, 0.45);
+}
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Letter & Interactive Quotes */
+.letter { text-align: left; max-width: 720px; margin: auto; }
+.letter p { color: #f1e3ec; font-size: 1.04rem; margin: 0 0 22px; }
+.quote {
+  margin: 38px auto;
+  padding: 24px 25px;
+  max-width: 650px;
+  text-align: center;
+  color: #ffd3e1;
+  font-style: italic;
+  line-height: 1.8;
+  border-top: 1px solid #d58aaa66;
+  border-bottom: 1px solid #d58aaa66;
+  background: linear-gradient(90deg, transparent, #8e426022, transparent);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+  position: relative;
+}
+.quote:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(90deg, transparent, #a44b6f33, transparent);
+  box-shadow: 0 0 26px rgba(255, 142, 174, 0.14);
+}
+.quote small {
+  display: block;
+  color: #bba8d1;
+  font: 10px Arial, sans-serif;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.quote-hint {
+  display: block;
+  margin-top: 10px;
+  font: 10px Arial, sans-serif;
+  font-style: normal;
+  letter-spacing: .12em;
+  color: #cbb7ef88;
+}
+
+/* Live Time Together Counter */
+.time-together-card {
+  margin: 0 auto 38px;
+  padding: 20px 22px;
+  max-width: 650px;
+  text-align: center;
+  border-radius: 16px;
+  border: 1px solid #d6a3d755;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 142, 174, 0.14), rgba(33, 16, 46, 0.65));
+  box-shadow: 0 8px 28px rgba(10, 5, 20, 0.35);
+}
+.time-together-label {
+  display: block;
+  color: var(--lavender);
+  font: 10px Arial, sans-serif;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(60px, 1fr));
+  gap: 10px;
+}
+.time-unit {
+  padding: 10px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 212, 225, 0.14);
+}
+.time-num {
+  display: block;
+  font-size: clamp(1.35rem, 4vw, 1.9rem);
+  color: var(--soft);
+  font-family: Georgia, serif;
+  line-height: 1.2;
+}
+.time-txt {
+  display: block;
+  font: 10px Arial, sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #cbb7ef;
+  margin-top: 4px;
+}
+.time-sub {
+  margin: 12px 0 0;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: #d8c7df;
+}
+
+/* Closing & Orbit */
+.closing { text-align: center; padding: 65px 12px 95px; }
+.orbit {
+  width: 190px;
+  height: 190px;
+  border: 1px solid #d6a3d777;
+  border-radius: 50%;
+  margin: 30px auto;
+  position: relative;
+  box-shadow: 0 0 35px #c27cc522;
+  cursor: pointer;
+}
+.orbit::before, .orbit::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  margin: -7px 0 0 -7px;
+}
+.orbit::before {
+  background: #ff7eb6;
+  box-shadow: 0 0 18px #ff7eb6, 0 0 30px #ff7eb688;
+  animation: orbitPink 9s linear infinite;
+}
+.orbit::after {
+  background: #b87cff;
+  box-shadow: 0 0 18px #b87cff, 0 0 30px #b87cff88;
+  animation: orbitPurple 9s linear infinite;
+}
+@keyframes orbitPink {
+  from { transform: rotate(0deg) translateX(94px) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(94px) rotate(-360deg); }
+}
+@keyframes orbitPurple {
+  from { transform: rotate(180deg) translateX(94px) rotate(-180deg); }
+  to { transform: rotate(540deg) translateX(94px) rotate(-540deg); }
+}
+.hug-box {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.hug-counter {
+  font: 12px Arial, sans-serif;
+  color: #cbb7ef;
+  letter-spacing: .08em;
+}
+.signature { color: var(--lavender); font-style: italic; margin-top: 28px; }
+.hidden { display: none !important; }
+footer { text-align: center; padding: 0 0 55px; color: #9c8da9; font: 11px Arial, sans-serif; position: relative; z-index: 3; }
+
+@media (max-width: 520px) {
+  section { padding: 62px 0; }
+  .letter p { font-size: 1rem; }
+  .floating-controls { bottom: 12px; right: 12px; }
+  .mini-btn { padding: 8px 12px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<canvas id="ambientCanvas" aria-hidden="true"></canvas>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div id="floatingControls" class="floating-controls hidden" aria-label="Interactive controls">
+  <button type="button" class="mini-btn" id="petalShowerBtn">Shower petals &amp; hearts 🌸</button>
+  <button type="button" class="mini-btn" id="musicToggleBtn" aria-pressed="false">Girl Next Door: Off ♪</button>
+</div>
+
+<!-- Hidden YouTube Player Container for exact audio playback -->
+<div id="ytPlayerWrap" style="position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;bottom:0;left:0;overflow:hidden;" aria-hidden="true">
+  <div id="ytPlayer"></div>
+</div>
+
+<main>
+  <section class="hero" id="begin">
+    <div class="eyebrow">A little something, made with care</div>
+    <h1>For My Angel</h1>
+    <p class="subtitle">From Lee Smith, with love.</p>
+    <p class="note">Some things are difficult to fit into a letter. So I made you a little world instead.</p>
+    <div>
+      <button type="button" class="primary-btn" id="openGift">Open your gift ♡</button>
+    </div>
+  </section>
+
+  <div id="gift" class="hidden">
+    <!-- 1. Slowly Forming Heart Made of "I love you" -->
+    <section id="heartSection">
+      <div class="eyebrow">A heart, made of little words</div>
+      <h2>For you, my Angel</h2>
+      <div class="heart-wrap">
+        <svg id="heart" viewBox="0 0 400 365" role="img" aria-label="A heart formed from repeated I love you messages">
+          <defs>
+            <radialGradient id="heartGlowGrad" cx="50%" cy="48%" r="50%">
+              <stop offset="0%" stop-color="#ff7aa8" stop-opacity="0.24"/>
+              <stop offset="65%" stop-color="#a855f7" stop-opacity="0.08"/>
+              <stop offset="100%" stop-color="#100b20" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="200" cy="182" r="165" fill="url(#heartGlowGrad)"/>
+          <path id="heartGuidePath" class="heart-outline-guide" d=""/>
+          <g id="heartWordsFill"></g>
+          <g id="heartWordsOutline"></g>
+          <g id="heartCenterGroup" class="heart-center-group" style="animation-delay: 3.7s;">
+            <text x="200" y="184" class="heart-center">I love you</text>
+            <text x="200" y="203" class="heart-center-sub">always &amp; endlessly</text>
+          </g>
+        </svg>
+      </div>
+      <div class="heart-actions">
+        <button type="button" class="mini-btn" id="replayHeartBtn">Replay heart ♡</button>
+      </div>
+      <p class="note">A small reminder, repeated as many times as it takes.</p>
+    </section>
+
+    <!-- 2. Lush Multi-Colored Bouquet of Different Flower Species -->
+    <section id="bouquetSection">
+      <div class="eyebrow">A bouquet, just for you</div>
+      <h2>Flowers for my Angel</h2>
+      <div class="bouquet-stage">
+        <svg id="bouquetSvg" viewBox="0 0 640 470" role="img" aria-label="A lush multi-colored bouquet featuring red roses, purple lavender and iris, cyan bluebells, soft pink peonies and tulips, yellow sunflowers, green bells of Ireland, orange marigolds, and dark blue delphiniums">
+          <defs>
+            <radialGradient id="bouquetAura" cx="50%" cy="42%" r="48%">
+              <stop offset="0%" stop-color="#ff9ec2" stop-opacity="0.22"/>
+              <stop offset="55%" stop-color="#9b72cf" stop-opacity="0.1"/>
+              <stop offset="100%" stop-color="#100b20" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="redRoseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff3b5c"/>
+              <stop offset="55%" stop-color="#dc143c"/>
+              <stop offset="100%" stop-color="#7a0929"/>
+            </linearGradient>
+            <linearGradient id="pinkPeonyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffd6e7"/>
+              <stop offset="55%" stop-color="#ff8fb8"/>
+              <stop offset="100%" stop-color="#d9598c"/>
+            </linearGradient>
+            <linearGradient id="pinkTulipGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffb8d9"/>
+              <stop offset="100%" stop-color="#e05692"/>
+            </linearGradient>
+            <linearGradient id="purpleIrisGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#d8b4fe"/>
+              <stop offset="55%" stop-color="#9333ea"/>
+              <stop offset="100%" stop-color="#581c87"/>
+            </linearGradient>
+            <linearGradient id="cyanBellGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#cffafe"/>
+              <stop offset="50%" stop-color="#22d3ee"/>
+              <stop offset="100%" stop-color="#0891b2"/>
+            </linearGradient>
+            <linearGradient id="yellowSunflowerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="60%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#ca8a04"/>
+            </linearGradient>
+            <linearGradient id="greenBloomGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#bbf7d0"/>
+              <stop offset="55%" stop-color="#22c55e"/>
+              <stop offset="100%" stop-color="#15803d"/>
+            </linearGradient>
+            <linearGradient id="orangeMarigoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fed7aa"/>
+              <stop offset="55%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#c2410c"/>
+            </linearGradient>
+            <linearGradient id="darkBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#93c5fd"/>
+              <stop offset="50%" stop-color="#1d4ed8"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </linearGradient>
+            <linearGradient id="wrapPaperBack" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#58356b"/>
+              <stop offset="100%" stop-color="#2f193d"/>
+            </linearGradient>
+            <linearGradient id="wrapPaperFront" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7c4b8f" stop-opacity="0.92"/>
+              <stop offset="50%" stop-color="#532d66" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#321840" stop-opacity="0.98"/>
+            </linearGradient>
+            <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ff8eae"/>
+              <stop offset="50%" stop-color="#ffd4e1"/>
+              <stop offset="100%" stop-color="#ff8eae"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Soft cosmic glow behind bouquet -->
+          <ellipse cx="320" cy="215" rx="260" ry="185" fill="url(#bouquetAura)"/>
+
+          <!-- Back Kraft/Plum Bouquet Paper Cone -->
+          <polygon points="150,210 490,210 355,448 285,448" fill="url(#wrapPaperBack)" stroke="#d8a7d844" stroke-width="1.5"/>
+
+          <!-- Foliage, Stems, and Lush Layered Blooms -->
+          <g id="bouquetStemsAndLeaves"></g>
+          <g id="bouquetBlooms"></g>
+
+          <!-- Front Translucent Silk Wrap & Satin Ribbon -->
+          <path d="M168,242 Q320,285 472,242 L356,448 L284,448 Z" fill="url(#wrapPaperFront)" stroke="#ffb3ca55" stroke-width="1.2"/>
+          <path d="M188,248 Q320,286 452,248" fill="none" stroke="#ffd4e166" stroke-width="1.5"/>
+          <!-- Ribbon Bow at Waist -->
+          <g transform="translate(320, 344)">
+            <rect x="-32" y="-8" width="64" height="16" rx="8" fill="url(#ribbonGrad)"/>
+            <path d="M-8,0 C-42,-26 -54,14 -10,6 Z" fill="#ff9ebb" stroke="#ffe3ec" stroke-width="0.8"/>
+            <path d="M8,0 C42,-26 54,14 10,6 Z" fill="#ff9ebb" stroke="#ffe3ec" stroke-width="0.8"/>
+            <path d="M-6,6 L-26,64 L-12,56 L-2,10 Z" fill="#f4729c"/>
+            <path d="M6,6 L26,64 L12,56 L2,10 Z" fill="#f4729c"/>
+            <circle cx="0" cy="0" r="8" fill="#ffd4e1"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="flower-legend" aria-label="Flowers in this bouquet">
+        <span class="legend-pill" data-flower-html='A flower for our <strong style="color:#ff3b5c">DETERMINATION</strong> in trying for each other'><i class="legend-dot" style="background:#ff3b5c"></i>Red Roses</span>
+        <span class="legend-pill" data-flower-html='A flower for our <strong style="color:#c084fc">PRESERVERANCE</strong> in times where we struggle together.'><i class="legend-dot" style="background:#c084fc"></i>Purple Lavender &amp; Iris</span>
+        <span class="legend-pill" data-flower-html='A flower for the <strong style="color:#22d3ee">PATIENCE</strong> we have for each other'><i class="legend-dot" style="background:#22d3ee"></i>Cyan Bluebells</span>
+        <span class="legend-pill" data-flower-html='A flower for the <strong style="color:#ff8fb8">MEW MEW MEW MEW MEW MEW</strong> :3'><i class="legend-dot" style="background:#ff8fb8"></i>Pink Peonies &amp; Tulips</span>
+        <span class="legend-pill" data-flower-html='A flower for the <strong style="color:#facc15">JUSTICE</strong> we have between each other'><i class="legend-dot" style="background:#facc15"></i>Yellow Sunflowers</span>
+        <span class="legend-pill" data-flower-html='A flower for the <strong style="color:#4ade80">KINDNESS</strong> we give each other'><i class="legend-dot" style="background:#4ade80"></i>Green Clover Blooms</span>
+        <span class="legend-pill" data-flower-html='A flower for the <strong style="color:#fb923c">BRAVERY</strong> we have in facing and learning our mistakes together'><i class="legend-dot" style="background:#fb923c"></i>Orange Marigolds</span>
+        <span class="legend-pill" data-flower-html='A flower for the <strong style="color:#60a5fa">INTEGRITY</strong> we have in between each other.'><i class="legend-dot" style="background:#2563eb"></i>Dark Blue Delphiniums</span>
+      </div>
+      <p class="note">Red roses, purple lavender &amp; iris, cyan bluebells, pink peonies &amp; tulips, yellow sunflowers, green blooms, orange marigolds, and dark blue delphiniums—all gathered for my Angel.</p>
+    </section>
+
+    <!-- 3. Heartfelt Letter & Quotes (Word-for-word preserved) -->
+    <section>
+      <div class="eyebrow">A letter from Lee</div>
+      <h2>Some things I want you to know</h2>
+      <article class="letter">
+        <p>Hello my Angel. It's been a while since I've given you a proper gift. I haven't given you 2 owed letters yet. So to repay that. I've made this for you. It's a project I wanted to do and finish, before our 5th anniversary last month, so I can give it to you, but I ended up getting swarmed by work. So this is it.</p>
+
+        <p>Angel, I hope you're reading this with a smile and happiness in your heart. These long letters, that I write for you, usually take a bit of my time, considering the fact that I have to think, and arrange each paragraph according to a theme.</p>
+
+        <p>I'm.....how do I say this....a little shy, ///////. Can't believe I'm feeling shy about something I've said many times, but I guess the atmosphere and context changes the emotions too. But...I Uhm. I love you. So much my angel. We've been together for more than 5 months, you've been such a wonderful person that I've slowly learned, understood. You're pretty, gorgeous, stunning, from the inside and the outside.</p>
+
+        <p>You may not get much acknowledgement, or reminders of how strong you are, but I will do so. Your drive, struggle, to keep getting back up even after the many crashes you've had, whether those crashes were because of others, or you didn't properly account for aerodynamics and fell. You picked yourself back up each time, even when you didn't? You took a little break, a little rest, and then you got up. You're not only pretty and so many other words that can't define your beauty, but you're also strong, hardworking, understanding, learning. That deserves acknowledgement.</p>
+
+        <blockquote class="quote" tabindex="0" role="button" aria-label="Quote card: A thought for you. Tap for a burst of starlight.">
+          <small>A thought for you</small>
+          “To try, to struggle, to learn, to get back up each time your angelic wings have been injured, that shows a special strength that only you uniquely have my dear. Everyone has different ways, but you've tried and learned how to deal with your falls. That is beautiful”
+          <span class="quote-hint">✦ Tap to scatter starlight ✦</span>
+        </blockquote>
+
+        <p>It's okay to feel negative emotions, It's okay to cry, It's okay to hate. All of those are normal, they come and go, and you've learned so much, you've tried so much, and when you're struggling? Or just need a little bit of comfort? You come to me. I'm happy and glad of that. Everytime you need me to support the trees that you're growing? When it's a stormy day or a thunderstorm? I'm glad to be there.</p>
+
+        <p>And as for me? I'm similar to you in that department, in the sense that I also deal with a lot of my problems myself, but if I ever feel overwhelmed. I don't ask of you to understand, or give me advice, you absolutely are allowed and can if you want. But even when you're tired or not in the mood, you don't have to address what I might be going through. Just be yourself, you have no idea. How many times your silly antics have just made my whole day better, or your simple comforts. Thank you, Thank you for so much. Thank you for letting me feel the emotion of love for someone I truly cherish.</p>
+
+        <p>That's all of the emotional stuff done. :3. Other than that? I cherish the many memories we've made, even if my mind doesn't properly store them, and it becomes hard to remember. The many leftover, and documentaries we have? That allows me to feel nostalgic and happy at how far we've come. We've grown together, and I'm looking forward for our future.</p>
+
+        <blockquote class="quote" tabindex="0" role="button" aria-label="Quote card: Our little journey. Tap to hop to the next lilypad.">
+          <small>Our little journey</small>
+          “We are bunnies, trying to cross and infinitely expanding lake, we jump on shaky lilypads, we've reached far than before. We've seen such beauty, we've even found land a few times, but we always venture off to find new places to see, and when we do? We have fun jumping and leaping onto the next lilypad”
+          <span class="quote-hint">✦ Tap to leap onto the next lilypad ✦</span>
+        </blockquote>
+
+        <p>Those eight weeks since our first meeting. For me? It was like feeling sunlight after years of living in the dark. Through all our trials, we've held on to the foundations that allows us to feel that sunlight together, and when one of us strays into the clinical curtain of the shadows? The other is there to pull them back</p>
+
+        <blockquote class="quote" tabindex="0" role="button" aria-label="Closing letter message. Tap to scatter starlight.">
+          <small>Until next time, my Angel</small>
+          “That's all for today in this letter my angel. I'm excited and happy for the future we will share together. I believe in the both of us to succeed and to try our best. Thank you. Thank you for everything.”
+          <span class="quote-hint">✦ Tap to scatter starlight ✦</span>
+        </blockquote>
+      </article>
+    </section>
+
+    <!-- 4. Closing Orbit, Live Time Together & Interactive Hug Counter -->
+    <section class="closing">
+      <div class="eyebrow">Until the next orbit</div>
+      <div class="orbit" id="orbitRing" title="Tap the orbit" aria-hidden="true"></div>
+      <blockquote class="quote" tabindex="0" role="button" aria-label="Closing orbit quote">
+        “May our souls orbit each other, with a brighter light each completed orbit”
+        <span class="quote-hint">✦ Tap to brighten the orbit ✦</span>
+      </blockquote>
+
+      <div class="time-together-card" aria-live="polite">
+        <span class="time-together-label">Our Time Orbiting Together</span>
+        <div class="time-grid">
+          <div class="time-unit">
+            <span class="time-num" id="liveDays">0</span>
+            <span class="time-txt">Days</span>
+          </div>
+          <div class="time-unit">
+            <span class="time-num" id="liveHours">00</span>
+            <span class="time-txt">Hours</span>
+          </div>
+          <div class="time-unit">
+            <span class="time-num" id="liveMinutes">00</span>
+            <span class="time-txt">Minutes</span>
+          </div>
+          <div class="time-unit">
+            <span class="time-num" id="liveSeconds">00</span>
+            <span class="time-txt">Seconds</span>
+          </div>
+        </div>
+        <p class="time-sub" id="liveSummary">5 months and 11 days &amp; counting...</p>
+      </div>
+
+      <div class="hug-box">
+        <button type="button" class="primary-btn" id="sendHugBtn">Send a hug to Lee ♡</button>
+        <div class="hug-counter" id="hugCounter">Hugs sent across the orbit: 0</div>
+      </div>
+
+      <p class="signature">With love,<br>Lee Smith ♡</p>
+    </section>
+  </div>
+</main>
+<footer>Made for one Angel, by Lee Smith.</footer>
+
+<script>
+(() => {
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  // Helper to show a gentle non-intrusive toast message
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+  function showToast(msg, isHtml = false) {
+    if (isHtml) {
+      toastEl.innerHTML = msg;
+    } else {
+      toastEl.textContent = msg;
+    }
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3600);
+  }
+
+  /* --------------------------------------------------------------------------
+     1. HEART MADE OF "I love you" (Crisp Outline + Staggered Interior Fill)
+     -------------------------------------------------------------------------- */
+  const outlineGroup = document.getElementById("heartWordsOutline");
+  const fillGroup = document.getElementById("heartWordsFill");
+  const guidePath = document.getElementById("heartGuidePath");
+  const centerGroup = document.getElementById("heartCenterGroup");
+
+  // Parametric heart coordinates centered at (200, 185) in 400x365 viewBox
+  function heartPoint(t, scaleX = 10.6, scaleY = 10.2, cx = 200, cy = 172) {
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    return {
+      x: cx + x * scaleX,
+      y: cy - y * scaleY
+    };
+  }
+
+  // Exact implicit heart equation matching the parametric curve for crisp interior containment
+  function isInsideHeart(px, py, scaleX = 10.6, scaleY = 10.2, cx = 200, cy = 172) {
+    // Sample vertical bounds for given x via parametric curve approximation
+    const nx = (px - cx) / (16 * scaleX);
+    if (Math.abs(nx) >= 0.92) return false;
+    const absNx = Math.min(1, Math.abs(nx));
+    const sinT = Math.cbrt(absNx);
+    const t1 = Math.asin(sinT);
+    const t2 = Math.PI - t1;
+    const yTop = cy - (13 * Math.cos(t1) - 5 * Math.cos(2 * t1) - 2 * Math.cos(3 * t1) - Math.cos(4 * t1)) * scaleY;
+    const yBot = cy - (13 * Math.cos(t2) - 5 * Math.cos(2 * t2) - 2 * Math.cos(3 * t2) - Math.cos(4 * t2)) * scaleY;
+    // Leave a comfortable margin inside the outline ring and around the center text
+    const distFromCenter = Math.hypot((px - 200) / 68, (py - 188) / 28);
+    if (distFromCenter < 1.0) return false;
+    return py > yTop + 14 && py < yBot - 14;
+  }
+
+  // Build subtle SVG guide path so the silhouette has a soft luminous edge
+  function buildHeartGuide() {
+    let d = "";
+    const steps = 160;
+    for (let i = 0; i <= steps; i++) {
+      const t = (i / steps) * Math.PI * 2;
+      const pt = heartPoint(t);
+      d += (i === 0 ? "M" : "L") + pt.x.toFixed(1) + "," + pt.y.toFixed(1) + " ";
+    }
+    d += "Z";
+    guidePath.setAttribute("d", d);
+  }
+  buildHeartGuide();
+
+  function buildAndAnimateHeart() {
+    outlineGroup.innerHTML = "";
+    fillGroup.innerHTML = "";
+
+    // Reset centerpiece animation
+    centerGroup.style.animation = "none";
+    void centerGroup.offsetWidth;
+    centerGroup.style.animation = "centerPulseIn 1s ease-out 3.65s forwards";
+
+    // A. Outer outline of "I love you" tracing the heart smoothly from top cleft around both lobes to bottom tip
+    // We sample densely along t in [0, 2*PI] and pick points spaced ~37px apart by arc length
+    const dense = [];
+    const totalSamples = 720;
+    for (let i = 0; i <= totalSamples; i++) {
+      const t = (i / totalSamples) * Math.PI * 2;
+      dense.push({ t, ...heartPoint(t) });
+    }
+
+    const outlinePoints = [];
+    const minSpacing = 37;
+    let lastPt = dense[0];
+    outlinePoints.push(lastPt);
+
+    for (let i = 1; i < dense.length; i++) {
+      const candidate = dense[i];
+      const d = Math.hypot(candidate.x - lastPt.x, candidate.y - lastPt.y);
+      // Avoid overlapping the starting point at the end of the loop
+      const dStart = Math.hypot(candidate.x - dense[0].x, candidate.y - dense[0].y);
+      if (d >= minSpacing && (i < totalSamples * 0.85 || dStart >= minSpacing * 0.88)) {
+        outlinePoints.push(candidate);
+        lastPt = candidate;
+      }
+    }
+
+    // Reorder outlinePoints so animation starts at the top cleft (t = 0) and sweeps down both left & right sides symmetrically
+    const totalOutline = outlinePoints.length;
+    outlinePoints.forEach((pt, idx) => {
+      // Calculate tangent angle along curve so text hugs the heart contour naturally
+      const dt = 0.02;
+      const pBefore = heartPoint(pt.t - dt);
+      const pAfter = heartPoint(pt.t + dt);
+      let angle = Math.atan2(pAfter.y - pBefore.y, pAfter.x - pBefore.x) * (180 / Math.PI);
+      // Keep text upright and readable (never upside-down)
+      if (angle > 90) angle -= 180;
+      if (angle < -90) angle += 180;
+
+      // Symmetric progress from top cleft (idx 0) to bottom tip (idx ~ totalOutline/2)
+      const distFromTop = Math.min(idx, totalOutline - idx) / (totalOutline / 2);
+      const delay = 0.15 + distFromTop * 2.55;
+
+      const textEl = document.createElementNS(SVG_NS, "text");
+      textEl.setAttribute("x", pt.x.toFixed(1));
+      textEl.setAttribute("y", pt.y.toFixed(1));
+      textEl.setAttribute("text-anchor", "middle");
+      textEl.setAttribute("dominant-baseline", "middle");
+      textEl.setAttribute("class", "heart-word-outline");
+      textEl.setAttribute("transform", `rotate(${angle.toFixed(1)} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+      textEl.style.animationDelay = `${delay.toFixed(2)}s`;
+      textEl.textContent = "I love you";
+      outlineGroup.appendChild(textEl);
+    });
+
+    // B. Staggered interior rows of "I love you" filling inside the heart
+    const rowStep = 14.5;
+    const colStep = 45;
+    let rowIdx = 0;
+    for (let y = 78; y <= 298; y += rowStep) {
+      const staggerOffset = (rowIdx % 2 === 0) ? 0 : colStep / 2;
+      for (let x = 52 + staggerOffset; x <= 348; x += colStep) {
+        if (isInsideHeart(x, y)) {
+          const textEl = document.createElementNS(SVG_NS, "text");
+          textEl.setAttribute("x", x.toFixed(1));
+          textEl.setAttribute("y", y.toFixed(1));
+          textEl.setAttribute("text-anchor", "middle");
+          textEl.setAttribute("dominant-baseline", "middle");
+          textEl.setAttribute("class", "heart-word-fill");
+          // Fill gently cascades top-to-bottom right alongside the outline
+          const verticalProgress = (y - 75) / 225;
+          const delay = 0.75 + verticalProgress * 2.6 + ((x % 3) * 0.08);
+          textEl.style.animationDelay = `${delay.toFixed(2)}s`;
+          textEl.textContent = "I love you";
+          fillGroup.appendChild(textEl);
+        }
+      }
+      rowIdx++;
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     2. LUSH MULTI-COLORED BOTANICAL BOUQUET (Distinct Flower Species)
+     -------------------------------------------------------------------------- */
+  const stemsLayer = document.getElementById("bouquetStemsAndLeaves");
+  const bloomsLayer = document.getElementById("bouquetBlooms");
+
+  function createSvgEl(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, v);
+    }
+    return el;
+  }
+
+  function buildBouquet() {
+    stemsLayer.innerHTML = "";
+    bloomsLayer.innerHTML = "";
+
+    // Stems converging neatly into the ribbon waist at (320, 344)
+    const stemTargets = [
+      { x: 152, y: 185, c: "#4d7c5f", w: 3.2 }, // far-left cyan bluebells
+      { x: 185, y: 122, c: "#5b8c6b", w: 3.4 }, // purple lavender left
+      { x: 215, y: 162, c: "#437055", w: 4.0 }, // red rose left
+      { x: 245, y: 105, c: "#5e8f6e", w: 3.5 }, // dark blue delphinium left
+      { x: 278, y: 142, c: "#4a7a5e", w: 4.2 }, // soft pink peony
+      { x: 312, y: 95,  c: "#649674", w: 3.6 }, // tall pink tulip center
+      { x: 348, y: 108, c: "#5e8f6e", w: 3.6 }, // purple iris right
+      { x: 382, y: 145, c: "#437055", w: 4.2 }, // red rose right
+      { x: 416, y: 120, c: "#5b8c6b", w: 3.4 }, // dark blue delphinium right
+      { x: 446, y: 155, c: "#4d7c5f", w: 3.8 }, // yellow sunflower
+      { x: 478, y: 188, c: "#4a7a5e", w: 3.2 }, // orange marigold right
+      { x: 192, y: 212, c: "#4a7a5e", w: 3.6 }, // front green clover bloom
+      { x: 248, y: 205, c: "#4a7a5e", w: 3.6 }, // front orange marigold
+      { x: 304, y: 198, c: "#3f6b52", w: 4.2 }, // front center red rose
+      { x: 362, y: 208, c: "#4a7a5e", w: 3.8 }, // front yellow sunflower
+      { x: 418, y: 214, c: "#4a7a5e", w: 3.6 }  // front green clover bloom
+    ];
+
+    stemTargets.forEach((s) => {
+      const ctrlX = (s.x + 320) / 2 + (s.x - 320) * 0.12;
+      const ctrlY = (s.y + 344) / 2;
+      stemsLayer.appendChild(createSvgEl("path", {
+        d: `M${s.x},${s.y} Q${ctrlX.toFixed(1)},${ctrlY.toFixed(1)} 320,344 L${(320 + (320 - s.x) * 0.14).toFixed(1)},435`,
+        fill: "none",
+        stroke: s.c,
+        "stroke-width": s.w,
+        "stroke-linecap": "round"
+      }));
+    });
+
+    // Lush botanical foliage leaves framing the bouquet
+    const leaves = [
+      { x: 162, y: 228, rot: -48, scale: 1.05, fill: "#467559" },
+      { x: 202, y: 245, rot: -32, scale: 1.15, fill: "#5a8f6e" },
+      { x: 252, y: 242, rot: -16, scale: 1.0,  fill: "#3d694f" },
+      { x: 388, y: 242, rot: 16,  scale: 1.0,  fill: "#3d694f" },
+      { x: 438, y: 245, rot: 32,  scale: 1.15, fill: "#5a8f6e" },
+      { x: 476, y: 228, rot: 48,  scale: 1.05, fill: "#467559" },
+      { x: 274, y: 175, rot: -28, scale: 0.85, fill: "#69a17e" },
+      { x: 368, y: 175, rot: 28,  scale: 0.85, fill: "#69a17e" }
+    ];
+    leaves.forEach((lf, idx) => {
+      // Outer group handles SVG positioning; inner group handles fade-in animation safely
+      const posG = createSvgEl("g", {
+        transform: `translate(${lf.x},${lf.y}) rotate(${lf.rot}) scale(${lf.scale})`
+      });
+      const animG = createSvgEl("g", {
+        class: "bloom-item",
+        style: `animation-delay: ${(0.07 * idx).toFixed(2)}s`
+      });
+      animG.appendChild(createSvgEl("path", {
+        d: "M0,0 C-16,-18 -14,-46 0,-62 C14,-46 16,-18 0,0 Z",
+        fill: lf.fill,
+        stroke: "#8ec4a244",
+        "stroke-width": "1"
+      }));
+      animG.appendChild(createSvgEl("path", {
+        d: "M0,-4 L0,-54",
+        stroke: "#9cd1b066",
+        "stroke-width": "1.2",
+        fill: "none"
+      }));
+      posG.appendChild(animG);
+      stemsLayer.appendChild(posG);
+    });
+
+    // Helper: creates a positioned flower group with an inner animated container so transforms never collide
+    function makeFlowerContainer(cx, cy, rot, scale, delay) {
+      const posG = createSvgEl("g", {
+        transform: `translate(${cx},${cy}) rotate(${rot}) scale(${scale})`
+      });
+      const animG = createSvgEl("g", {
+        class: "bloom-item",
+        style: `animation-delay: ${delay}s`
+      });
+      posG.appendChild(animG);
+      bloomsLayer.appendChild(posG);
+      return animG;
+    }
+
+    // Helper: Baby's Breath (delicate white/lavender star clusters)
+    function addBabysBreath(cx, cy, delay) {
+      const g = makeFlowerContainer(cx, cy, 0, 1, delay);
+      const dots = [
+        [0, 0, 3.2], [-12, -8, 2.6], [11, -9, 2.8], [-8, 10, 2.4], [10, 8, 2.5], [0, -16, 2.3]
+      ];
+      dots.forEach(([dx, dy, r]) => {
+        g.appendChild(createSvgEl("line", {
+          x1: 0, y1: 12, x2: dx, y2: dy,
+          stroke: "#86b39688", "stroke-width": "1"
+        }));
+        g.appendChild(createSvgEl("circle", {
+          cx: dx, cy: dy, r,
+          fill: "#fff5fb",
+          filter: "drop-shadow(0 0 4px #ffffffaa)"
+        }));
+      });
+    }
+
+    // Helper: Tall Purple Lavender Spike (PERSEVERANCE)
+    function addLavender(cx, cy, rot, delay) {
+      const g = makeFlowerContainer(cx, cy, rot, 1, delay);
+      g.appendChild(createSvgEl("line", {
+        x1: 0, y1: 35, x2: 0, y2: -44,
+        stroke: "#6b997a", "stroke-width": "2.2", "stroke-linecap": "round"
+      }));
+      for (let i = 0; i < 7; i++) {
+        const y = 22 - i * 9.5;
+        const spread = 6.5 - i * 0.55;
+        g.appendChild(createSvgEl("ellipse", {
+          cx: -spread, cy: y, rx: 4.5, ry: 3.2,
+          transform: `rotate(-25 ${-spread} ${y})`,
+          fill: i % 2 === 0 ? "#c084fc" : "#a855f7"
+        }));
+        g.appendChild(createSvgEl("ellipse", {
+          cx: spread, cy: y - 2, rx: 4.5, ry: 3.2,
+          transform: `rotate(25 ${spread} ${y - 2})`,
+          fill: i % 2 === 0 ? "#d8b4fe" : "#9333ea"
+        }));
+      }
+      g.appendChild(createSvgEl("ellipse", {
+        cx: 0, cy: -46, rx: 3.5, ry: 5, fill: "#e9d5ff"
+      }));
+    }
+
+    // Helper: Purple Iris (PERSEVERANCE)
+    function addPurpleIris(cx, cy, delay) {
+      const g = makeFlowerContainer(cx, cy, 0, 1, delay);
+      [-32, 0, 32].forEach((ang) => {
+        g.appendChild(createSvgEl("path", {
+          d: "M0,0 C-15,10 -18,32 0,38 C18,32 15,10 0,0 Z",
+          transform: `rotate(${ang})`,
+          fill: "url(#purpleIrisGrad)",
+          stroke: "#e9d5ff66",
+          "stroke-width": "0.9"
+        }));
+      });
+      [-22, 0, 22].forEach((ang) => {
+        g.appendChild(createSvgEl("path", {
+          d: "M0,4 C-12,-14 -10,-34 0,-40 C10,-34 12,-14 0,4 Z",
+          transform: `rotate(${ang})`,
+          fill: "#c084fc",
+          stroke: "#f3e8ff88",
+          "stroke-width": "0.9"
+        }));
+      });
+      g.appendChild(createSvgEl("ellipse", {
+        cx: 0, cy: 6, rx: 4, ry: 8, fill: "#fde047"
+      }));
+    }
+
+    // Helper: Cyan Bluebells Spray (PATIENCE)
+    function addCyanBluebells(cx, cy, rot, delay) {
+      const g = makeFlowerContainer(cx, cy, rot, 1, delay);
+      g.appendChild(createSvgEl("path", {
+        d: "M12,42 Q-6,4 -22,-28",
+        fill: "none", stroke: "#5b8c6b", "stroke-width": "2.4", "stroke-linecap": "round"
+      }));
+      const bells = [
+        { x: 2, y: 18, r: -35, s: 1.0 },
+        { x: -6, y: 2, r: -42, s: 0.95 },
+        { x: -13, y: -13, r: -50, s: 0.88 },
+        { x: -20, y: -26, r: -58, s: 0.78 }
+      ];
+      bells.forEach((b) => {
+        const bg = createSvgEl("g", {
+          transform: `translate(${b.x},${b.y}) rotate(${b.r}) scale(${b.s})`
+        });
+        bg.appendChild(createSvgEl("path", {
+          d: "M0,0 C-9,4 -11,16 -14,22 Q-7,19 0,23 Q7,19 14,22 C11,16 9,4 0,0 Z",
+          fill: "url(#cyanBellGrad)",
+          stroke: "#cffafeaa",
+          "stroke-width": "0.8"
+        }));
+        bg.appendChild(createSvgEl("circle", { cx: 0, cy: 20, r: 2, fill: "#fef08a" }));
+        g.appendChild(bg);
+      });
+    }
+
+    // Helper: Dark Blue Delphinium / Star Cluster (INTEGRITY)
+    function addDarkBlueDelphinium(cx, cy, rot, delay) {
+      const g = makeFlowerContainer(cx, cy, rot, 1, delay);
+      g.appendChild(createSvgEl("line", {
+        x1: 0, y1: 36, x2: 0, y2: -38,
+        stroke: "#527d63", "stroke-width": "2.4", "stroke-linecap": "round"
+      }));
+      const florets = [
+        [0, 20, 1.05], [-9, 6, 0.95], [9, 2, 0.95], [-7, -14, 0.88], [7, -18, 0.88], [0, -32, 0.82]
+      ];
+      florets.forEach(([fx, fy, sc]) => {
+        const fg = createSvgEl("g", { transform: `translate(${fx},${fy}) scale(${sc})` });
+        for (let p = 0; p < 5; p++) {
+          fg.appendChild(createSvgEl("ellipse", {
+            cx: 0, cy: -7, rx: 4.5, ry: 7.5,
+            transform: `rotate(${p * 72})`,
+            fill: "url(#darkBlueGrad)",
+            stroke: "#93c5fd88",
+            "stroke-width": "0.7"
+          }));
+        }
+        fg.appendChild(createSvgEl("circle", { cx: 0, cy: 0, r: 2.8, fill: "#e0f2fe" }));
+        g.appendChild(fg);
+      });
+    }
+
+    // Helper: Deep Red Rose (DETERMINATION)
+    function addRedRose(cx, cy, scale, delay) {
+      const g = makeFlowerContainer(cx, cy, 0, scale, delay);
+      for (let i = 0; i < 7; i++) {
+        g.appendChild(createSvgEl("path", {
+          d: "M0,4 C-18,-6 -22,-28 0,-32 C22,-28 18,-6 0,4 Z",
+          transform: `rotate(${i * (360 / 7)})`,
+          fill: "url(#redRoseGrad)",
+          stroke: "#ff8fa366",
+          "stroke-width": "0.9"
+        }));
+      }
+      for (let i = 0; i < 5; i++) {
+        g.appendChild(createSvgEl("path", {
+          d: "M0,2 C-13,-5 -15,-20 0,-23 C15,-20 13,-5 0,2 Z",
+          transform: `rotate(${i * 72 + 18})`,
+          fill: "#e11d48",
+          stroke: "#ffb3c177",
+          "stroke-width": "0.8"
+        }));
+      }
+      g.appendChild(createSvgEl("circle", { cx: 0, cy: -2, r: 9.5, fill: "#9f1239" }));
+      g.appendChild(createSvgEl("path", {
+        d: "M-5,-2 C-5,-7 5,-7 5,-2 C5,3 -3,4 -3,-1 C-3,-4 2,-4 2,-1",
+        fill: "none",
+        stroke: "#fda4af",
+        "stroke-width": "1.6",
+        "stroke-linecap": "round"
+      }));
+    }
+
+    // Helper: Lush Soft Pink Peony (MEW MEW MEW)
+    function addPinkPeony(cx, cy, scale, delay) {
+      const g = makeFlowerContainer(cx, cy, 0, scale, delay);
+      for (let i = 0; i < 10; i++) {
+        g.appendChild(createSvgEl("path", {
+          d: "M0,4 C-16,-8 -20,-28 0,-33 C20,-28 16,-8 0,4 Z",
+          transform: `rotate(${i * 36})`,
+          fill: "url(#pinkPeonyGrad)",
+          stroke: "#ffe4ef88",
+          "stroke-width": "0.8"
+        }));
+      }
+      for (let i = 0; i < 7; i++) {
+        g.appendChild(createSvgEl("path", {
+          d: "M0,2 C-11,-6 -13,-20 0,-23 C13,-20 11,-6 0,2 Z",
+          transform: `rotate(${i * (360 / 7) + 15})`,
+          fill: "#ffb3d1",
+          stroke: "#fff0f699",
+          "stroke-width": "0.7"
+        }));
+      }
+      g.appendChild(createSvgEl("circle", { cx: 0, cy: -1, r: 6.5, fill: "#fde047" }));
+    }
+
+    // Helper: Cupped Pink Tulip (MEW MEW MEW)
+    function addPinkTulip(cx, cy, rot, scale, delay) {
+      const g = makeFlowerContainer(cx, cy, rot, scale, delay);
+      g.appendChild(createSvgEl("path", {
+        d: "M0,18 C-20,16 -22,-12 -6,-26 C-2,-12 0,4 0,18 Z",
+        fill: "#f472b6",
+        stroke: "#fbcfe888",
+        "stroke-width": "0.8"
+      }));
+      g.appendChild(createSvgEl("path", {
+        d: "M0,18 C20,16 22,-12 6,-26 C2,-12 0,4 0,18 Z",
+        fill: "#f472b6",
+        stroke: "#fbcfe888",
+        "stroke-width": "0.8"
+      }));
+      g.appendChild(createSvgEl("path", {
+        d: "M0,19 C-14,17 -14,-12 0,-28 C14,-12 14,17 0,19 Z",
+        fill: "url(#pinkTulipGrad)",
+        stroke: "#ffe4f0aa",
+        "stroke-width": "0.9"
+      }));
+    }
+
+    // Helper: Bright Yellow Sunflower (JUSTICE)
+    function addYellowSunflower(cx, cy, scale, delay) {
+      const g = makeFlowerContainer(cx, cy, 0, scale, delay);
+      const petals = 16;
+      for (let i = 0; i < petals; i++) {
+        g.appendChild(createSvgEl("ellipse", {
+          cx: 0, cy: -17, rx: 4.3, ry: 13.5,
+          transform: `rotate(${i * (360 / petals)})`,
+          fill: "url(#yellowSunflowerGrad)",
+          stroke: "#fef9c388",
+          "stroke-width": "0.6"
+        }));
+      }
+      g.appendChild(createSvgEl("circle", {
+        cx: 0, cy: 0, r: 8.5,
+        fill: "#78350f",
+        stroke: "#f59e0b",
+        "stroke-width": "1.6"
+      }));
+      g.appendChild(createSvgEl("circle", {
+        cx: 0, cy: 0, r: 4.5,
+        fill: "#92400e"
+      }));
+    }
+
+    // Helper: Emerald Green Clover / Hydrangea Bloom (KINDNESS)
+    function addGreenBloom(cx, cy, scale, delay) {
+      const g = makeFlowerContainer(cx, cy, 0, scale, delay);
+      const florets = [
+        [0, 0, 1.05], [-11, -9, 0.92], [11, -9, 0.92], [-10, 10, 0.92], [10, 10, 0.92]
+      ];
+      florets.forEach(([fx, fy, sc]) => {
+        const fg = createSvgEl("g", { transform: `translate(${fx},${fy}) scale(${sc})` });
+        for (let p = 0; p < 4; p++) {
+          fg.appendChild(createSvgEl("path", {
+            d: "M0,0 C-7,-4 -9,-13 0,-15 C9,-13 7,-4 0,0 Z",
+            transform: `rotate(${p * 90 + 45})`,
+            fill: "url(#greenBloomGrad)",
+            stroke: "#dcfce788",
+            "stroke-width": "0.7"
+          }));
+        }
+        fg.appendChild(createSvgEl("circle", { cx: 0, cy: 0, r: 2.3, fill: "#fef08a" }));
+        g.appendChild(fg);
+      });
+    }
+
+    // Helper: Warm Orange Marigold (BRAVERY)
+    function addOrangeMarigold(cx, cy, scale, delay) {
+      const g = makeFlowerContainer(cx, cy, 0, scale, delay);
+      for (let i = 0; i < 12; i++) {
+        g.appendChild(createSvgEl("path", {
+          d: "M0,2 C-10,-8 -13,-22 0,-25 C13,-22 10,-8 0,2 Z",
+          transform: `rotate(${i * 30})`,
+          fill: "url(#orangeMarigoldGrad)",
+          stroke: "#ffedd588",
+          "stroke-width": "0.7"
+        }));
+      }
+      for (let i = 0; i < 8; i++) {
+        g.appendChild(createSvgEl("path", {
+          d: "M0,1 C-7,-6 -9,-15 0,-17 C9,-15 7,-6 0,1 Z",
+          transform: `rotate(${i * 45 + 15})`,
+          fill: "#fb923c",
+          stroke: "#fed7aa99",
+          "stroke-width": "0.7"
+        }));
+      }
+      g.appendChild(createSvgEl("circle", { cx: 0, cy: 0, r: 5, fill: "#9a3412" }));
+    }
+
+    // Compose the lush 8-color bouquet from back layer to foreground layer
+    addBabysBreath(215, 130, 0.2);
+    addBabysBreath(428, 130, 0.28);
+    addLavender(185, 122, -22, 0.32);
+    addDarkBlueDelphinium(245, 108, -10, 0.38);
+    addPinkTulip(312, 95, 0, 1.05, 0.44);
+    addPurpleIris(348, 108, 0.5);
+    addDarkBlueDelphinium(416, 120, 14, 0.56);
+    addCyanBluebells(152, 184, -14, 0.62);
+
+    // Mid-layer focal blooms
+    addRedRose(215, 162, 1.06, 0.72);
+    addPinkPeony(278, 142, 1.12, 0.8);
+    addRedRose(382, 145, 1.08, 0.88);
+    addYellowSunflower(446, 155, 1.02, 0.96);
+    addOrangeMarigold(478, 188, 0.95, 1.04);
+
+    // Foreground rich blooms
+    addGreenBloom(192, 212, 0.96, 1.12);
+    addOrangeMarigold(248, 205, 1.02, 1.2);
+    addRedRose(304, 198, 1.16, 1.28);
+    addYellowSunflower(362, 208, 0.96, 1.36);
+    addGreenBloom(418, 214, 0.95, 1.44);
+  }
+
+  /* --------------------------------------------------------------------------
+     3. AMBIENT FLOATING PETALS, HEARTS & STARLIGHT CANVAS
+     -------------------------------------------------------------------------- */
+  const giftEl = document.getElementById("gift");
+  const canvas = document.getElementById("ambientCanvas");
+  const ctx = canvas.getContext("2d");
+  let particles = [];
+  let width = 0;
+  let height = 0;
+
+  function resizeCanvas() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  const palette = ["#ff8eae", "#ffd4e1", "#c084fc", "#93c5fd", "#fde047"];
+
+  function spawnParticle(opts = {}) {
+    const types = ["petal", "heart", "sparkle"];
+    const type = opts.type || types[Math.floor(Math.random() * types.length)];
+    return {
+      x: opts.x !== undefined ? opts.x : Math.random() * width,
+      y: opts.y !== undefined ? opts.y : -20 - Math.random() * 60,
+      vx: opts.vx !== undefined ? opts.vx : (Math.random() - 0.5) * 1.1,
+      vy: opts.vy !== undefined ? opts.vy : 0.65 + Math.random() * 1.25,
+      size: opts.size || (type === "sparkle" ? 2 + Math.random() * 2.5 : 6 + Math.random() * 6),
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.04,
+      alpha: opts.alpha || (0.55 + Math.random() * 0.4),
+      decay: opts.decay || 0.0012,
+      color: opts.color || palette[Math.floor(Math.random() * palette.length)],
+      type,
+      wobble: Math.random() * Math.PI * 2
+    };
+  }
+
+  function burstParticles(count = 36, originX = null, originY = null) {
+    for (let i = 0; i < count; i++) {
+      if (originX !== null && originY !== null) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+        const speed = 1.2 + Math.random() * 3.2;
+        particles.push(spawnParticle({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          decay: 0.007,
+          alpha: 0.95
+        }));
+      } else {
+        particles.push(spawnParticle({
+          x: Math.random() * width,
+          y: -10 - Math.random() * (height * 0.35),
+          vy: 1.1 + Math.random() * 1.7,
+          decay: 0.0018
+        }));
+      }
+    }
+  }
+
+  function drawHeartShape(c, s) {
+    c.beginPath();
+    c.moveTo(0, s * 0.3);
+    c.bezierCurveTo(-s * 0.6, -s * 0.35, -s * 1.1, s * 0.35, 0, s);
+    c.bezierCurveTo(s * 1.1, s * 0.35, s * 0.6, -s * 0.35, 0, s * 0.3);
+    c.fill();
+  }
+
+  function animateAmbient() {
+    ctx.clearRect(0, 0, width, height);
+
+    // Keep a gentle trickle of ambient starlight/petals when gift is opened
+    if (!giftEl.classList.contains("hidden") && particles.length < 22 && Math.random() < 0.08) {
+      particles.push(spawnParticle({ type: Math.random() < 0.6 ? "sparkle" : "petal", decay: 0.0015 }));
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.wobble += 0.03;
+      p.x += p.vx + Math.sin(p.wobble) * 0.35;
+      p.y += p.vy;
+      p.rot += p.vRot;
+      p.alpha -= p.decay;
+
+      if (p.alpha <= 0 || p.y > height + 40) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+
+      if (p.type === "petal") {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size * 0.55, p.size, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.type === "heart") {
+        drawHeartShape(ctx, p.size * 0.85);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    requestAnimationFrame(animateAmbient);
+  }
+  animateAmbient();
+
+  /* --------------------------------------------------------------------------
+     4. YOUTUBE EMBED ("Girl Next Door" - https://youtu.be/KhrhhWFIwXw) + FALLBACK
+     -------------------------------------------------------------------------- */
+  let ytPlayer = null;
+  let ytReady = false;
+  let ytPlayingConfirmed = false;
+  let ytFailed = false;
+  let musicPlaying = false;
+  const musicBtn = document.getElementById("musicToggleBtn");
+
+  // Load the official YouTube IFrame Player API
+  const ytScript = document.createElement("script");
+  ytScript.src = "https://www.youtube.com/iframe_api";
+  ytScript.onerror = () => { ytFailed = true; };
+  document.head.appendChild(ytScript);
+
+  window.onYouTubeIframeAPIReady = function () {
+    try {
+      ytPlayer = new YT.Player("ytPlayer", {
+        height: "120",
+        width: "120",
+        videoId: "KhrhhWFIwXw",
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          loop: 1,
+          playlist: "KhrhhWFIwXw",
+          modestbranding: 1,
+          rel: 0,
+          playsinline: 1
+        },
+        events: {
+          onReady: (event) => {
+            ytReady = true;
+            event.target.setVolume(100);
+            if (musicPlaying) {
+              event.target.playVideo();
+            }
+          },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.PLAYING) {
+              ytPlayingConfirmed = true;
+              clearTimeout(musicTimer);
+            } else if (event.data === YT.PlayerState.ENDED) {
+              event.target.playVideo();
+            }
+          },
+          onError: () => {
+            ytFailed = true;
+            ytPlayingConfirmed = false;
+            if (musicPlaying) {
+              startFallbackMusicBox();
+            }
+          }
+        }
+      });
+    } catch (err) {
+      ytFailed = true;
+    }
+  };
+
+  // Fallback Web Audio Music Box ("Girl Next Door" melody, boosted & clear)
+  let audioCtx = null;
+  let musicTimer = null;
+  const NOTE = {
+    B2: 123.47, Cs3: 138.59, D3: 146.83, E3: 164.81, Fs3: 185.00, G3: 196.00, A3: 220.00, B3: 246.94,
+    Cs4: 277.18, D4: 293.66, E4: 329.63, Fs4: 369.99, G4: 392.00, A4: 440.00, B4: 493.88,
+    Cs5: 554.37, D5: 587.33, E5: 659.25, Fs5: 739.99, G5: 783.99, A5: 880.00
+  };
+
+  // Gentle "Girl Next Door" (Deltarune Ch.2) theme transcription
+  const girlNextDoorScore = [
+    [[NOTE.Fs5], [NOTE.D3, NOTE.A3], 420],
+    [[NOTE.E5], [], 420],
+    [[NOTE.D5], [NOTE.Fs4], 420],
+    [[NOTE.A4], [], 420],
+    [[NOTE.B4], [NOTE.G3, NOTE.D4], 840],
+    [[NOTE.Cs5], [NOTE.G4], 420],
+    [[NOTE.D5], [], 420],
+    [[NOTE.E5], [NOTE.A3, NOTE.E4], 630],
+    [[NOTE.Fs5], [], 210],
+    [[NOTE.E5], [NOTE.G4], 420],
+    [[NOTE.D5], [], 420],
+    [[NOTE.Cs5], [NOTE.Fs3, NOTE.Cs4], 630],
+    [[NOTE.B4], [], 210],
+    [[NOTE.A4], [NOTE.E4], 840]
+  ];
+  let noteIndex = 0;
+
+  function playMusicBoxChord(rhFreqs = [], lhFreqs = [], durationMs = 420) {
+    if (!audioCtx) return;
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    const now = audioCtx.currentTime;
+    const release = Math.max(1.1, (durationMs / 1000) * 1.85);
+
+    // Richer triangle + sine blend so melody cuts clearly through laptop & phone speakers
+    rhFreqs.forEach((freq, idx) => {
+      if (!freq) return;
+      const osc = audioCtx.createOscillator();
+      const overtone = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      overtone.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      overtone.frequency.setValueAtTime(freq * 2, now);
+
+      const overtoneGain = audioCtx.createGain();
+      overtoneGain.gain.setValueAtTime(0.14, now);
+
+      const peak = idx === 0 ? 0.55 : 0.3;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + release);
+
+      osc.connect(gain);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      overtone.start(now);
+      osc.stop(now + release + 0.05);
+      overtone.stop(now + release + 0.05);
+    });
+
+    lhFreqs.forEach((freq) => {
+      if (!freq) return;
+      const bassOsc = audioCtx.createOscillator();
+      const bassGain = audioCtx.createGain();
+      bassOsc.type = "triangle";
+      bassOsc.frequency.setValueAtTime(freq, now);
+      bassGain.gain.setValueAtTime(0.001, now);
+      bassGain.gain.linearRampToValueAtTime(0.32, now + 0.03);
+      bassGain.gain.exponentialRampToValueAtTime(0.001, now + release * 1.15);
+      bassOsc.connect(bassGain);
+      bassGain.connect(audioCtx.destination);
+      bassOsc.start(now);
+      bassOsc.stop(now + release * 1.2);
+    });
+  }
+
+  function scheduleNextMusicBoxNote() {
+    if (!musicPlaying || ytPlayingConfirmed) return;
+    const [rh, lh, dur] = girlNextDoorScore[noteIndex % girlNextDoorScore.length];
+    playMusicBoxChord(rh, lh, dur);
+    noteIndex++;
+    musicTimer = setTimeout(scheduleNextMusicBoxNote, dur);
+  }
+
+  function startFallbackMusicBox() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    audioCtx.resume().then(() => {
+      clearTimeout(musicTimer);
+      scheduleNextMusicBoxNote();
+    });
+  }
+
+  function toggleMusicBox() {
+    if (!musicPlaying) {
+      musicPlaying = true;
+      musicBtn.textContent = "Girl Next Door: On ♪";
+      musicBtn.classList.add("active");
+      musicBtn.setAttribute("aria-pressed", "true");
+
+      // Always unlock Web Audio directly inside the user's tap gesture so fallback is never muted
+      startFallbackMusicBox();
+
+      if (ytReady && ytPlayer && !ytFailed) {
+        ytPlayer.setVolume(100);
+        ytPlayer.playVideo();
+        showToast('Playing "Girl Next Door" ♪');
+      } else {
+        showToast('Playing "Girl Next Door" (Music Box) ♪');
+      }
+    } else {
+      musicPlaying = false;
+      ytPlayingConfirmed = false;
+      clearTimeout(musicTimer);
+      if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+        ytPlayer.pauseVideo();
+      }
+      musicBtn.textContent = "Girl Next Door: Off ♪";
+      musicBtn.classList.remove("active");
+      musicBtn.setAttribute("aria-pressed", "false");
+    }
+  }
+  musicBtn.addEventListener("click", toggleMusicBox);
+
+  /* --------------------------------------------------------------------------
+     5. INTERACTIVE CONTROLS & GIFT OPENING FLOW
+     -------------------------------------------------------------------------- */
+  const openBtn = document.getElementById("openGift");
+  const floatingControls = document.getElementById("floatingControls");
+  const bouquetSvg = document.getElementById("bouquetSvg");
+  const replayHeartBtn = document.getElementById("replayHeartBtn");
+  const petalShowerBtn = document.getElementById("petalShowerBtn");
+  const sendHugBtn = document.getElementById("sendHugBtn");
+  const hugCounterEl = document.getElementById("hugCounter");
+  const orbitRing = document.getElementById("orbitRing");
+
+  buildBouquet();
+
+  openBtn.addEventListener("click", () => {
+    giftEl.classList.remove("hidden");
+    floatingControls.classList.remove("hidden");
+    openBtn.textContent = "Your gift is open ♡";
+    openBtn.disabled = true;
+
+    // Trigger the slow heart formation and flower blooming only when opened
+    buildAndAnimateHeart();
+    bouquetSvg.classList.add("bouquet-active");
+    burstParticles(32);
+
+    giftEl.scrollIntoView({ behavior: "smooth" });
+  });
+
+  replayHeartBtn.addEventListener("click", (e) => {
+    buildAndAnimateHeart();
+    const rect = e.currentTarget.getBoundingClientRect();
+    burstParticles(18, rect.left + rect.width / 2, rect.top);
+    showToast("Forming your heart again ♡");
+  });
+
+  petalShowerBtn.addEventListener("click", () => {
+    burstParticles(48);
+    showToast("A shower of petals & hearts for my Angel 🌸");
+  });
+
+  // Flower legend pills show custom colored messages and release matching petals
+  document.querySelectorAll(".legend-pill").forEach((pill) => {
+    pill.addEventListener("click", (e) => {
+      const htmlMsg = pill.getAttribute("data-flower-html");
+      const rect = e.currentTarget.getBoundingClientRect();
+      burstParticles(16, rect.left + rect.width / 2, rect.top);
+      if (htmlMsg) showToast(htmlMsg, true);
+    });
+  });
+
+  // Interactive quote cards scatter starlight when clicked/tapped
+  document.querySelectorAll(".quote").forEach((quote) => {
+    const triggerQuoteSparkle = (e) => {
+      const rect = quote.getBoundingClientRect();
+      const x = e.clientX || rect.left + rect.width / 2;
+      const y = e.clientY || rect.top + rect.height / 2;
+      burstParticles(24, x, y);
+      if (musicPlaying) playMusicBoxChord([NOTE.Fs5], [], 420);
+    };
+    quote.addEventListener("click", triggerQuoteSparkle);
+    quote.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        triggerQuoteSparkle(e);
+      }
+    });
+  });
+
+  // Orbit tap interaction
+  orbitRing.addEventListener("click", (e) => {
+    const rect = orbitRing.getBoundingClientRect();
+    burstParticles(26, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    showToast("Another brighter orbit together ✦");
+  });
+
+  /* --------------------------------------------------------------------------
+     6. LIVE TIME TOGETHER COUNTER (5 months & 11 days on Dec 11, 2026)
+     -------------------------------------------------------------------------- */
+  // 5 months and 11 days back from Dec 11, 2026 is June 30, 2026 (at 00:00:00 local time)
+  // Let's compute dynamically relative to Dec 11, 2026 so it always equals 5 months & 11 days on Dec 11, 2026
+  const refNow = new Date(2026, 11, 11, 0, 0, 0, 0);
+  const startYear = refNow.getMonth() >= 5 ? refNow.getFullYear() : refNow.getFullYear() - 1;
+  // June 30, 2026: June (month 5) + 5 months = November (month 10), day 30 + 11 days = Dec 11
+  const anniversaryStart = new Date(2026, 5, 30, 0, 0, 0, 0);
+
+  const liveDaysEl = document.getElementById("liveDays");
+  const liveHoursEl = document.getElementById("liveHours");
+  const liveMinutesEl = document.getElementById("liveMinutes");
+  const liveSecondsEl = document.getElementById("liveSeconds");
+  const liveSummaryEl = document.getElementById("liveSummary");
+
+  function updateLiveTimeTogether() {
+    const now = new Date();
+    const diffMs = Math.max(0, now.getTime() - anniversaryStart.getTime());
+    const totalSeconds = Math.floor(diffMs / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    liveDaysEl.textContent = days.toLocaleString();
+    liveHoursEl.textContent = String(hours).padStart(2, "0");
+    liveMinutesEl.textContent = String(minutes).padStart(2, "0");
+    liveSecondsEl.textContent = String(seconds).padStart(2, "0");
+
+    // Calculate calendar months + remaining days for the summary line
+    let months = (now.getFullYear() - anniversaryStart.getFullYear()) * 12 + (now.getMonth() - anniversaryStart.getMonth());
+    let anchor = new Date(anniversaryStart.getFullYear(), anniversaryStart.getMonth() + months, anniversaryStart.getDate(), anniversaryStart.getHours(), anniversaryStart.getMinutes(), anniversaryStart.getSeconds());
+    if (anchor > now) {
+      months--;
+      anchor = new Date(anniversaryStart.getFullYear(), anniversaryStart.getMonth() + months, anniversaryStart.getDate(), anniversaryStart.getHours(), anniversaryStart.getMinutes(), anniversaryStart.getSeconds());
+    }
+    const remDays = Math.floor((now.getTime() - anchor.getTime()) / 86400000);
+    liveSummaryEl.textContent = `${months} months and ${remDays} days & counting every second ♡`;
+  }
+
+  updateLiveTimeTogether();
+  setInterval(updateLiveTimeTogether, 1000);
+
+  // Hug counter interaction
+  let hugs = 0;
+  const hugMessages = [
+    "Warm hug received across the stars ♡",
+    "Another hug wrapped around you tightly ♡",
+    "Sending comfort & warmth right back to my Angel ♡",
+    "Infinite hugs stored in our little universe ♡"
+  ];
+  sendHugBtn.addEventListener("click", (e) => {
+    hugs++;
+    hugCounterEl.textContent = `Hugs sent across the orbit: ${hugs}`;
+    const rect = e.currentTarget.getBoundingClientRect();
+    burstParticles(28, rect.left + rect.width / 2, rect.top);
+    if (musicPlaying) playMusicBoxChord([NOTE.D5, NOTE.A4], [NOTE.D3], 480);
+    showToast(hugMessages[(hugs - 1) % hugMessages.length]);
+  });
+})();
+</script>
+</body>
+</html>
